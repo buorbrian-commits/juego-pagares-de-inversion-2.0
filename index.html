@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador de Pagarés - 3CMAB Backyardigans</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #6bb8ff, #e2eeff);
+    color: #222;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    padding: 30px;
+    width: 90%;
+    max-width: 600px;
+    text-align: center;
+  }
+  h1, h2 {
+    color: #004aad;
+  }
+  button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 16px;
+  }
+  button:hover {
+    background-color: #0056b3;
+  }
+  .answers {
+    margin-top: 20px;
+  }
+  .answers button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+  }
+  .slider-container {
+    margin: 20px 0;
+  }
+  input[type=range] {
+    width: 100%;
+  }
+  .credits {
+    margin-top: 30px;
+    font-size: 0.9em;
+    color: #555;
+  }
+  input[type=number] {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    width: 100px;
+    text-align: center;
+  }
+  .timer {
+    font-size: 1.2em;
+    margin-top: 10px;
+    color: #d9534f;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="game">
+  <h1>3CMAB Backyardigans</h1>
+  <p>Bienvenido al simulador de inversión en pagarés. ¡Invierte con sabiduría y alcanza la meta!</p>
+
+  <div>
+    <p>💰 Monto inicial: <input type="number" id="montoInicial" min="500" max="10000" value="1000"> </p>
+    <p>🎯 Meta: <input type="number" id="metaFinal" min="1000" max="20000" value="3000"> </p>
+  </div>
+  
+  <button onclick="startGame()">Comenzar</button>
+</div>
+
+<script>
+const questions = [
+  {q: "¿Cuál es la función principal de un pagaré de inversión emitido por un banco?",
+   options: ["Permitir al cliente tomar un préstamo flexible del banco según su saldo disponible.",
+             "Servir como instrumento bursátil para especulación en mercados de valores.",
+             "Permitir al cliente invertir dinero a plazo fijo para obtener rendimientos garantizados mientras el banco utiliza esos recursos para su financiamiento."],
+   correct: 2},
+  {q: "¿Qué factores determinan directamente el rendimiento de un pagaré de inversión?",
+   options: ["Solo la inflación mensual y la política monetaria del país.",
+             "El monto invertido, la tasa de interés pactada y el plazo establecido en el contrato.",
+             "La cantidad de transacciones en la cuenta de cheques asociada."],
+   correct: 1},
+  {q: "¿Cuál es la característica principal de liquidez de un pagaré de inversión?",
+   options: ["Se puede vender libremente en un mercado secundario antes del vencimiento.",
+             "Durante el plazo pactado, el capital y los intereses no pueden retirarse anticipadamente.",
+             "Permite transferir automáticamente los intereses a cualquier otra inversión sin restricción."],
+   correct: 1},
+  {q: "¿Qué ocurre al vencimiento de un pagaré de inversión si el cliente decide no renovarlo?",
+   options: ["El banco paga el capital invertido más los intereses generados según la tasa acordada.",
+             "El banco retiene automáticamente los intereses como depósito a plazo.",
+             "El capital se convierte en un crédito a favor del banco para futuras inversiones del cliente."],
+   correct: 0},
+  {q: "¿Qué instrumento utiliza el banco para formalizar la inversión del cliente en un pagaré?",
+   options: ["Un contrato de préstamo con garantía hipotecaria.",
+             "Un contrato de inversión a plazo que formaliza la promesa de pago de capital más intereses al vencimiento.",
+             "Un certificado bursátil de deuda negociable en la Bolsa Mexicana de Valores."],
+   correct: 1},
+  {q: "¿Qué opción describe mejor la reinversión de un pagaré de inversión al vencimiento?",
+   options: ["No existe posibilidad de reinversión; el capital debe retirarse necesariamente.",
+             "El inversionista puede renovar el pagaré total o parcialmente, con o sin los intereses generados, según sus instrucciones.",
+             "Solo se puede reinvertir el capital inicial y los intereses se pierden automáticamente."],
+   correct: 1},
+  {q: "¿Qué institución supervisa y regula los pagarés de inversión emitidos por bancos en México?",
+   options: ["La Secretaría de Economía.",
+             "La Comisión Nacional Bancaria y de Valores (CNBV), con facultades de supervisión sobre instituciones financieras.",
+             "La Procuraduría Federal del Consumidor (PROFECO)."],
+   correct: 1},
+  {q: "¿Qué sucede si la inflación aumenta significativamente durante el plazo de un pagaré?",
+   options: ["El capital invertido automáticamente se ajusta al valor real de mercado.",
+             "El rendimiento nominal se mantiene fijo, pero el poder adquisitivo de los intereses puede disminuir.",
+             "El banco debe pagar intereses adicionales equivalentes al ajuste inflacionario."],
+   correct: 1},
+  {q: "¿Qué significa GAT en relación con un pagaré de inversión?",
+   options: ["Ganancia Ajustada Temporal, que se aplica solo a fondos de pensión.",
+             "Ganancia Anual Total, indicador que muestra el rendimiento anualizado del instrumento financiero.",
+             "Garantía Asegurada de Transferencia, protección ofrecida por el IPAB."],
+   correct: 1},
+  {q: "¿Cuál es la principal diferencia entre un pagaré de inversión y un pagaré de ahorro?",
+   options: ["Ambos permiten retiros ilimitados y tienen rendimientos variables según la inflación.",
+             "El pagaré de inversión tiene tasa fija y no permite retiros antes del vencimiento, mientras que el de ahorro permite movimientos y no garantiza tasa fija.",
+             "El pagaré de ahorro siempre ofrece mayor rendimiento que el de inversión."],
+   correct: 1},
+  {q: "¿Qué sucede si un inversionista intenta retirar su dinero antes del vencimiento del pagaré?",
+   options: ["Puede retirarlo sin penalización alguna.",
+             "Normalmente no es posible retirar antes del vencimiento; el capital queda bloqueado.",
+             "El banco paga automáticamente el interés proporcional y devuelve el capital."],
+   correct: 1},
+  {q: "¿Qué tipo de riesgo tiene principalmente un pagaré de inversión de BBVA?",
+   options: ["Riesgo de mercado bursátil alto.",
+             "Riesgo de liquidez y de tasa, pero clasificado como bajo.",
+             "Riesgo de incumplimiento por parte del gobierno federal."],
+   correct: 1},
+  {q: "¿Qué protege el IPAB en relación con un pagaré bancario?",
+   options: ["El rendimiento total de todos los pagarés sin límite.",
+             "Hasta 400,000 UDIS por persona en caso de insolvencia del banco.",
+             "Solo la inversión si se utiliza como garantía de crédito hipotecario."],
+   correct: 1},
+  {q: "¿Cómo se calculan los intereses de un pagaré a plazo fijo?",
+   options: ["Según el desempeño de la Bolsa Mexicana de Valores.",
+             "Aplicando la tasa de interés pactada sobre el capital invertido y el plazo de manera proporcional.",
+             "Ajustando automáticamente cada mes según el índice de inflación publicado por Banxico."],
+   correct: 1},
+  {q: "¿Qué ocurre si un pagaré de inversión se clasifica como instrumento financiero para cobrar principal e interés (IFCPI) según la NIF C-20?",
+   options: ["Se reconoce como gasto financiero inmediatamente al momento de su emisión.",
+             "Se reconoce inicialmente al costo de adquisición y posteriormente al costo amortizado, registrando los intereses devengados.",
+             "Se ajusta únicamente al final del año fiscal sin registrar intereses durante el periodo."],
+   correct: 1}
+];
+
+let dinero = 0;
+let preguntaActual = 0;
+let meta = 0;
+let timer;
+let tiempoRestante = 45;
+
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function startGame(){
+  const montoInicial = parseFloat(document.getElementById("montoInicial").value);
+  meta = parseFloat(document.getElementById("metaFinal").value);
+  dinero = montoInicial;
+
+  questions.forEach(q => {
+    const correctAnswer = q.options[q.correct];
+    q.options = shuffleArray([...q.options]);
+    q.correct = q.options.indexOf(correctAnswer);
+  });
+
+  preguntaActual = 0;
+
+  document.getElementById("game").innerHTML = `
+    <h2>Dinero actual: $<span id="dinero">${dinero.toFixed(2)}</span></h2>
+    <div id="timer" class="timer">Tiempo restante: 45s</div>
+    <div id="pregunta"></div>
+  `;
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  if(preguntaActual >= questions.length || dinero < 1){
+    finalizarJuego();
+    return;
+  }
+
+  // tasa compuesta adaptativa exacta
+  const preguntasRestantes = questions.length - preguntaActual;
+  const tasaActual = Math.pow(meta / dinero, 1 / preguntasRestantes) - 1 + 0.0000001;
+
+  tiempoRestante = 45;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    tiempoRestante--;
+    document.getElementById("timer").innerText = `Tiempo restante: ${tiempoRestante}s`;
+    if(tiempoRestante <= 0){
+      clearInterval(timer);
+      alert("⏰ Se acabó el tiempo. Perdiste la inversión.");
+      finalizarJuego();
+    }
+  }, 1000);
+
+  const q = questions[preguntaActual];
+  document.getElementById("pregunta").innerHTML = `
+    <h3>${preguntaActual + 1}. ${q.q}</h3>
+    <p>Tasa actual: ${(tasaActual * 100).toFixed(4)}%</p>
+    <div class="slider-container">
+      <label>Elige cuánto invertir:</label>
+      <input type="range" id="inversion" min="0" max="${dinero}" value="${dinero/2}" step="0.01"
+        oninput="document.getElementById('valor').innerText=parseFloat(this.value).toFixed(2)">
+      <p>Inversión: $<span id="valor">${(dinero/2).toFixed(2)}</span></p>
+    </div>
+    <div class="answers">
+      ${q.options.map((opt, i) => `<button onclick="verificar(${i}, ${tasaActual})">${opt}</button>`).join("")}
+    </div>
+  `;
+}
+
+function verificar(i, tasaActual){
+  clearInterval(timer);
+  const q = questions[preguntaActual];
+  const inversion = parseFloat(document.getElementById("inversion").value);
+
+  if(i === q.correct){
+    const ganancia = inversion * tasaActual;
+    dinero += ganancia;
+    alert(`✅ ¡Correcto! Ganaste $${ganancia.toFixed(2)}`);
+  } else {
+    dinero -= inversion;
+    alert(`❌ Incorrecto. Perdiste $${inversion.toFixed(2)}`);
+  }
+
+  if(dinero < 1){
+    dinero = 0;
+    finalizarJuego();
+    return;
+  }
+
+  preguntaActual++;
+  document.getElementById("dinero").innerText = dinero.toFixed(2);
+  mostrarPregunta();
+}
+
+function finalizarJuego(){
+  clearInterval(timer);
+  let mensaje = "";
+  if(dinero >= meta){
+    mensaje = `🎉 ¡Felicidades! Alcanzaste la meta con $${dinero.toFixed(2)}.`;
+  } else if(dinero <= 0){
+    mensaje = `💸 Te quedaste sin dinero. Fin del juego.`;
+  } else {
+    mensaje = `Terminaste con $${dinero.toFixed(2)}.`;
+  }
+  document.getElementById("game").innerHTML = `
+    <h2>${mensaje}</h2>
+    <div class="credits">
+      <h3>Créditos:</h3>
+      <p>Clara Juárez Hernández<br>
+      Daniela Gisele Nicolas Aguilera<br>
+      Joshua Martínez Ballesteros<br>
+      Milagros Montserrat Espinosa Rentería<br>
+      Saúl Jadid Ortega Cruz<br>
+      Ortiz Rivera Brian Uriel</p>
+    </div>
+    <button onclick="location.reload()">Volver a jugar</button>
+  `;
+}
+</script>
+</body>
+</html>
